@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Welcome to FarmLink</title>
+    <title>Welcome to AgriBay</title>
     <style>
         * {
             margin: 0;
@@ -132,7 +132,7 @@
             text-decoration: underline;
         }
     </style>
-    <!-- FarmLink favicon / pinned tab icons -->
+    <!-- AgriBay favicon / pinned tab icons -->
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/icons/favicon-16x16.png" />
@@ -149,7 +149,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 
 <div class="delivery-calculator-container" style="padding: 20px; max-width: 600px; margin: auto; background: #fff; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
-    <h3>🚚 FarmLink Live Delivery & Pricing</h3>
+    <h3>🚚 AgriBay Live Delivery & Pricing</h3>
     <p>Search your delivery location or click on the map to calculate real-time shipping costs.</p>
 
     <!-- Search Input -->
@@ -182,7 +182,7 @@
     }).addTo(map);
 
     let marker = L.marker(farmHubCoord, {draggable: true}).addTo(map)
-        .bindPopup("<b>FarmLink Distribution Hub</b>").openPopup();
+        .bindPopup("<b>AgriBay Distribution Hub</b>").openPopup();
 
     // 2. Pricing Logic Calculation Function
     function updatePricing(lat, lng, addressText = "Custom Map Pin") {

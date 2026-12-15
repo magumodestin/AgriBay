@@ -1,4 +1,4 @@
-import { money, asset } from '../lib/format.js'
+import { money, asset, initials } from '../lib/format.js'
 import { productThumb } from '../data/catalog.js'
 import { useCart } from '../lib/cart.jsx'
 import { useWishlist } from '../lib/wishlist.jsx'
@@ -7,7 +7,42 @@ import { Icon } from './Icons.jsx'
 // Original FarmLink product card (same markup/classes as the old home.js productCard()).
 const tagClass = { 'Best Seller': 'tag-bestseller', New: 'tag-new', Organic: 'tag-organic' }
 
-export function ProductCard({ p, showHeart = true }) {
+// Round seller photo (or initials) - like a Facebook Marketplace seller icon.
+export function SellerAvatar({ name, avatar, size = 28 }) {
+  const style = { width: size, height: size, fontSize: size * 0.4 }
+  return avatar ? (
+    <img src={avatar} alt="" className="seller-avatar" style={style} />
+  ) : (
+    <span className="seller-avatar" style={style}>{initials(name)}</span>
+  )
+}
+
+// Only live listings have a seller; demo products have none, so nothing is shown for them.
+function SellerChip({ item }) {
+  if (!item.live || !item.sellerId) return null
+  return (
+    <a className="seller-chip" href={'#seller/' + item.sellerId} title={'View ' + item.sellerName + "'s profile"}>
+      <SellerAvatar name={item.sellerName} avatar={item.sellerAvatar} />
+      <span>{item.sellerName}</span>
+    </a>
+  )
+}
+
+// Shown on the Saved page when a saved listing was deleted / sold out.
+export function UnavailableCard({ onRemove }) {
+  return (
+    <div className="product-card unavailable">
+      <div className="product-img"><div className="gone-box" aria-hidden="true">🚫</div></div>
+      <div className="product-info">
+        <h3>No longer available</h3>
+        <p className="text-muted">This item was sold out or removed by the seller.</p>
+        <button type="button" className="add-cart" onClick={onRemove}>Remove from saved</button>
+      </div>
+    </div>
+  )
+}
+
+export function ProductCard({ p, showHeart = true, showSeller = true }) {
   const { addToCart } = useCart()
   const { isSaved, toggle } = useWishlist()
   const saved = isSaved(p.id)
@@ -39,6 +74,7 @@ export function ProductCard({ p, showHeart = true }) {
           onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = productThumb(p) }}
         />
       </div>
+      {showSeller && <SellerChip item={p} />}
       <div className="product-info">
         <span className="product-category-chip">{p.category}</span>
         <h3>{p.name}</h3>
@@ -65,11 +101,11 @@ export function ProductCard({ p, showHeart = true }) {
   )
 }
 
-export function LivestockCard({ a, onEnquire }) {
+export function LivestockCard({ a, onEnquire, showSeller = true }) {
   return (
     <div className="product-card livestock-card">
       <div className="product-img">
-        <span className="verified-badge">✓ Live listing</span>
+        {a.isNew ? <span className="product-tag tag-new">New</span> : <span className="verified-badge">✓ Live listing</span>}
         <img
           src={asset(a.image)}
           alt={a.title}
@@ -77,6 +113,7 @@ export function LivestockCard({ a, onEnquire }) {
           onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = `/imgs/animals/${(a.species || '').toLowerCase()}.svg` }}
         />
       </div>
+      {showSeller && <SellerChip item={a} />}
       <div className="product-info">
         <h3>{a.title}</h3>
         <div className="price">{money(a.price)} / {a.unit}</div>

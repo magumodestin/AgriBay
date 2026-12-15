@@ -317,7 +317,7 @@ $("verifyBtn").onclick = async () => {
       type: "signup",
     });
     if (error) throw error;
-    feed("verifyFeed", "Verified! Opening FarmLink...");
+    feed("verifyFeed", "Verified! Opening AgriBay...");
     const role = $("role").value;
     try { localStorage.setItem("farmlinkLastRole", role); } catch (_) {}
     const page =
@@ -365,7 +365,7 @@ $("loginBtn").onclick = async () => {
       password: pass,
     });
     if (error) throw error;
-    feed("loginFeed", "Login successful. Opening FarmLink...");
+    feed("loginFeed", "Login successful. Opening AgriBay...");
     const { data: prof } = await client
       .from("profiles")
       .select("role")

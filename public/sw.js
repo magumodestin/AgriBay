@@ -1,6 +1,6 @@
-/* FarmLink service worker - makes the app installable (Android + Windows) and usable offline.
+/* AgriBay service worker - makes the app installable (Android + Windows) and usable offline.
    Bump CACHE_VERSION whenever you want every user to re-download the saved pages. */
-const CACHE_VERSION = 'v1';
+const CACHE_VERSION = 'v4';
 const CACHE = 'farmlink-' + CACHE_VERSION;
 
 // Pages every role can land on. They are saved on install so they open with no internet.

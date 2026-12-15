@@ -1,4 +1,4 @@
-// sell.js - FarmLink Supabase version
+// sell.js - AgriBay Supabase version
 
 function escapeHtml(s) {
   return String(s ?? '').replace(/[&<>"']/g, c => ({
@@ -78,7 +78,7 @@ function renderStatusBanner(user) {
 
     lockedPanel.innerHTML = `
       <div class="big-icon">🌾</div>
-      <h2>Only seller accounts can list on FarmLink</h2>
+      <h2>Only seller accounts can list on AgriBay</h2>
       <p class="muted" style="margin:10px 0 16px">
         You're signed in as a ${escapeHtml(user.role)}.
         Register a seller account to start listing products or livestock.
@@ -110,7 +110,7 @@ function renderStatusBanner(user) {
     banner.innerHTML = `
       <div class="status-banner rejected">
         <strong>⚠️ Seller verification was rejected</strong>
-        Contact FarmLink support to resolve this before listing.
+        Contact AgriBay support to resolve this before listing.
       </div>
     `;
 
@@ -520,7 +520,7 @@ function listingCard(kind, item) {
   if (kind === 'product') {
 
     return `
-      <div class="listing-card">
+      <div class="listing-card" data-kind="product" data-id="${escapeHtml(String(item.id))}">
         ${thumb}
 
         <span class="kind-pill">
@@ -538,12 +538,13 @@ function listingCard(kind, item) {
           ${escapeHtml(item.category)} · ${item.stock} in stock<br>
           Status: ${escapeHtml(item.status || 'live')}
         </div>
+        ${deleteBar()}
       </div>
     `;
   }
 
   return `
-    <div class="listing-card livestock">
+    <div class="listing-card livestock" data-kind="livestock" data-id="${escapeHtml(String(item.id))}">
       ${thumb}
 
       <span class="kind-pill">Livestock</span>
@@ -560,8 +561,85 @@ function listingCard(kind, item) {
         ${escapeHtml(item.species)} · qty ${item.quantity}<br>
         Status: ${escapeHtml(item.status || 'live')}
       </div>
+      ${deleteBar()}
     </div>
   `;
+}
+
+// DELETE LISTINGS
+// Deleting removes the listing for everyone: it disappears from buyers' dashboards, and buyers who
+// saved it see "no longer available" on their Saved page.
+const DEL_BTN_STYLE = 'cursor:pointer;border-radius:10px;padding:6px 12px;font-weight:600;font-size:13px;';
+
+function deleteBar() {
+  return `<div class="listing-actions" style="margin-top:12px">${deleteButtonHtml()}</div>`;
+}
+
+function deleteButtonHtml() {
+  return `<button type="button" class="js-del" style="${DEL_BTN_STYLE}border:1px solid #dc2626;background:transparent;color:#dc2626">🗑 Delete</button>`;
+}
+
+function confirmDeleteHtml() {
+  return `
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <small style="color:#dc2626">Delete for everyone?</small>
+      <button type="button" class="js-del-yes" style="${DEL_BTN_STYLE}border:1px solid #dc2626;background:#dc2626;color:#fff">Yes, delete</button>
+      <button type="button" class="js-del-no" style="${DEL_BTN_STYLE}border:1px solid #94a3b8;background:transparent;color:inherit">Cancel</button>
+    </div>`;
+}
+
+async function deleteListing(card, actions) {
+  const kind = card.dataset.kind;
+  const id = card.dataset.id;
+  const table = kind === 'livestock' ? 'livestock' : 'products';
+  actions.innerHTML = '<small>Deleting…</small>';
+
+  try {
+    const { data, error } = await supabaseClient
+      .from(table)
+      .delete()
+      .eq('id', id)
+      .eq('seller_id', CURRENT_USER.id)
+      .select('id');
+
+    if (error) throw error;
+    if (!data || !data.length) {
+      throw new Error('Nothing was deleted. Run seller_marketplace_update.sql in the Supabase SQL Editor first.');
+    }
+
+    // best effort: also remove the photo file from Storage
+    const mine = window.mySellerListings?.[table] || [];
+    const row = mine.find((r) => String(r.id) === id);
+    const m = /\/listing-images\/([^?]+)/.exec(row?.image_url || '');
+    if (m) supabaseClient.storage.from('listing-images').remove([decodeURIComponent(m[1])]).then(() => {}, () => {});
+    if (window.mySellerListings) window.mySellerListings[table] = mine.filter((r) => String(r.id) !== id);
+
+    card.remove();
+    const grid = document.getElementById('listingsGrid');
+    const empty = document.getElementById('listingsEmpty');
+    if (grid && empty && !grid.children.length) {
+      empty.textContent = "You haven't listed anything yet - use the tabs above to add a product or a livestock listing.";
+      empty.style.display = 'block';
+    }
+    window.showToast?.('Listing deleted');
+  } catch (err) {
+    console.error('Delete listing failed:', err);
+    actions.innerHTML = deleteButtonHtml() +
+      `<div style="color:#dc2626;font-size:13px;margin-top:6px">${escapeHtml(err.message || 'Could not delete this listing.')}</div>`;
+  }
+}
+
+function setupDeleteListings() {
+  const grid = document.getElementById('listingsGrid');
+  if (!grid) return;
+  grid.addEventListener('click', (e) => {
+    const card = e.target.closest('.listing-card[data-id]');
+    const actions = card?.querySelector('.listing-actions');
+    if (!card || !actions) return;
+    if (e.target.closest('.js-del')) actions.innerHTML = confirmDeleteHtml();
+    else if (e.target.closest('.js-del-no')) actions.innerHTML = deleteButtonHtml();
+    else if (e.target.closest('.js-del-yes')) deleteListing(card, actions);
+  });
 }
 
 // LOADING PLACEHOLDER
@@ -674,6 +752,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     setupTabs();
     setupProductForm();
     setupLivestockForm();
+    setupDeleteListings();
 
     document.getElementById('refreshListingsBtn')
       ?.addEventListener('click', loadMyListings);
@@ -686,7 +765,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   } catch (err) {
 
-    console.error('FarmLink seller page error:', err);
+    console.error('AgriBay seller page error:', err);
 
     const banner = document.getElementById('statusBanner');
 

@@ -2027,7 +2027,7 @@ function initTracker() {
   routeLine = L.polyline(route, { weight: 5 }).addTo(map);
   driverMarker = L.marker(route[0])
     .addTo(map)
-    .bindPopup("🚚 FarmLink driver")
+    .bindPopup("🚚 AgriBay driver")
     .openPopup();
   trackerStep = 0;
   trackerTimer = setInterval(() => {
@@ -2121,7 +2121,7 @@ async function fetchLiveRows(table) {
       .select("*")
       .order("created_at", { ascending: false });
     if (error) {
-      console.warn("FarmLink: could not load " + table + ":", error.message);
+      console.warn("AgriBay: could not load " + table + ":", error.message);
       return { [table]: [] };
     }
     return { [table]: data || [] };
@@ -2159,7 +2159,7 @@ async function loadLiveListings() {
     if (document.getElementById("livestockGrid")) renderLivestock();
   } catch (e) {
     console.warn(
-      "FarmLink: live listings unavailable, showing demo catalogue only.",
+      "AgriBay: live listings unavailable, showing demo catalogue only.",
       e,
     );
   }

@@ -37,7 +37,7 @@ export default function FeatureDock() {
           </button>
         </div>
         <div className="dock-item" style={{ animationDelay: '0s' }}>
-          <button className="whatsapp-btn" title="Message on WhatsApp" aria-label="Message on WhatsApp" onClick={act(() => openWhatsApp('Hi FarmLink, I have a question about my order.'))}>
+          <button className="whatsapp-btn" title="Message on WhatsApp" aria-label="Message on WhatsApp" onClick={act(() => openWhatsApp('Hi AgriBay, I have a question about my order.'))}>
             <Icon.WhatsApp size={26} color="currentColor" />
           </button>
         </div>

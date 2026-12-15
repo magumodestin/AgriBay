@@ -48,7 +48,7 @@ export const HowItWorks = () => (
 )
 
 export const ForFarmers = ({ cta }) => (
-  <Section id="farmers" icon={<Icon.Tractor size={30} />} title="For Farmers" lead="Sell products, livestock products, farm inputs and services through FarmLink.">
+  <Section id="farmers" icon={<Icon.Tractor size={30} />} title="For Farmers" lead="Sell products, livestock products, farm inputs and services through AgriBay.">
     <Steps items={[
       [<Icon.Sprout size={32} />, 'Sell harvests', 'Vegetables, fruit, grains, herbs, flowers and more.'],
       [<Icon.Animal size={32} />, 'Sell farm products', 'Eggs, dairy, meat, honey, nuts, seeds and animal feed.'],
@@ -69,11 +69,11 @@ export const ForBuyers = () => (
 )
 
 export const About = () => (
-  <Section id="about" title="About FarmLink" lead="We connect farmers directly with buyers — cutting out middlemen so farmers earn fairer prices and buyers get fresher produce for less." />
+  <Section id="about" title="About AgriBay" lead="We connect farmers directly with buyers — cutting out middlemen so farmers earn fairer prices and buyers get fresher produce for less." />
 )
 
 export const Contact = ({ cta }) => (
-  <Section id="contact" icon={<Icon.Mail size={28} />} title="Contact FarmLink" lead="Questions about orders, sellers, drivers or verification? We are here to help.">
+  <Section id="contact" icon={<Icon.Mail size={28} />} title="Contact AgriBay" lead="Questions about orders, sellers, drivers or verification? We are here to help.">
     <p className="text-center text-muted mb-4">Reach out and we'll get back to you as soon as we can.</p>
     <div className="fl-contact-grid mb-4">
       <a href={`mailto:${FARMLINK_CONTACT.email}`} className="fl-contact-card">
@@ -87,7 +87,7 @@ export const Contact = ({ cta }) => (
         <p>071 884 6311</p>
       </a>
       <a
-        href={`https://wa.me/${FARMLINK_CONTACT.whatsapp}?text=${encodeURIComponent('Hi FarmLink, I need help')}`}
+        href={`https://wa.me/${FARMLINK_CONTACT.whatsapp}?text=${encodeURIComponent('Hi AgriBay, I need help')}`}
         target="_blank"
         rel="noopener noreferrer"
         className="fl-contact-card"
@@ -101,7 +101,7 @@ export const Contact = ({ cta }) => (
     {cta && (
       <div className="text-center">
         <h3 className="h4">Ready to get started?</h3>
-        <p className="text-muted">Join FarmLink as a buyer or a seller — it only takes a minute.</p>
+        <p className="text-muted">Join AgriBay as a buyer or a seller — it only takes a minute.</p>
         <Button as="a" href="/login_register.html" className="btn-fl me-2">Sign Up Free</Button>
         <Button as="a" href="/login_register.html" variant="outline-success">Log In</Button>
       </div>

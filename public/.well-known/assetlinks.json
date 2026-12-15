@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.farmlink.app",
+        "sha256_cert_fingerprints": ["2A:AB:CD:F4:25:5B:7F:48:34:3E:99:0E:32:34:F5:F4:05:D2:3F:B7:30:D6:50:1D:AE:0D:BD:7E:D1:92:DB:16"]
+      }
+    }]

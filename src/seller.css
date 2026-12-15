@@ -1,0 +1,14 @@
+/* Seller chip under product images, seller profile page, "no longer available" saved cards */
+.seller-avatar { border-radius: 50%; object-fit: cover; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; background: #16a34a; color: #fff; font-weight: 700; line-height: 1; }
+
+.old-ui main a.seller-chip { display: flex; align-items: center; gap: 8px; padding: 10px 14px 0; font-size: 13px; font-weight: 600; text-decoration: none; color: var(--ol-text, #0f172a); }
+.old-ui main a.seller-chip span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.old-ui main a.seller-chip:hover span { text-decoration: underline; }
+.seller-chip + .product-info { padding-top: 8px; }
+
+.seller-hero { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; background: var(--ol-card, #fff); border: 1px solid var(--ol-border, #e2e8f0); border-radius: 16px; padding: 20px; margin: 14px 0 28px; }
+.seller-hero h1 { color: var(--ol-text, #0f172a); }
+.seller-hero .seller-stats { margin-top: 6px; font-size: 14px; color: var(--ol-text, #0f172a); }
+
+.product-card.unavailable { opacity: .85; border-style: dashed; }
+.product-card.unavailable .gone-box { display: grid; place-items: center; aspect-ratio: 4 / 3; background: var(--ol-bg, #f1f5f9); font-size: 42px; }

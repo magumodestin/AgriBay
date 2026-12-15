@@ -4,7 +4,8 @@ import SiteNavbar from '../components/SiteNavbar.jsx'
 import Footer from '../components/Footer.jsx'
 import FeatureDock from '../components/FeatureDock.jsx'
 import ProductFilters from '../components/ProductFilters.jsx'
-import { ProductCard, LivestockCard } from '../components/Cards.jsx'
+import { ProductCard, LivestockCard, UnavailableCard } from '../components/Cards.jsx'
+import SellerProfile from '../components/SellerProfile.jsx'
 import { CartModal, PaymentModal, DriverModal, TrackerModal } from '../components/CommerceModals.jsx'
 import { HowItWorks, ForFarmers, ForBuyers, About, Contact } from '../components/Sections.jsx'
 import { useAuth } from '../lib/auth.jsx'
@@ -15,8 +16,14 @@ import { useToast } from '../lib/toast.jsx'
 import { applyFilters, defaultFilters, CATEGORIES, BROWSE_CATEGORIES, SPECIES } from '../lib/filters.js'
 
 const PAGES = ['home', 'browse', 'saved', 'livestock', 'farmers', 'buyers', 'how', 'about', 'contact']
+// #seller/<id> opens a farmer's profile page
+const sellerFromHash = () => {
+  const h = window.location.hash.replace('#', '')
+  return h.startsWith('seller/') ? decodeURIComponent(h.slice(7)) : null
+}
 const pageFromHash = () => {
   const h = window.location.hash.replace('#', '')
+  if (sellerFromHash()) return 'seller'
   return PAGES.includes(h) ? h : 'home'
 }
 
@@ -24,11 +31,12 @@ const Grid = ({ children }) => <div className="product-grid">{children}</div>
 
 export default function Dashboard() {
   const { user, loading, offline, refresh } = useAuth()
-  const { products, livestock } = useCatalog()
-  const { saved } = useWishlist()
+  const { products, livestock, sellers, loaded } = useCatalog()
+  const { saved, toggle } = useWishlist()
   const showToast = useToast()
 
   const [page, setPage] = useState(pageFromHash)
+  const [sellerId, setSellerId] = useState(sellerFromHash)
   const [filters, setFilters] = useState(defaultFilters)
   const [category, setCategory] = useState('All')
   const [species, setSpecies] = useState('All')
@@ -43,7 +51,11 @@ export default function Dashboard() {
   }, [loading, user, offline])
 
   useEffect(() => {
-    const onHash = () => setPage(pageFromHash())
+    const onHash = () => {
+      setPage(pageFromHash())
+      setSellerId(sellerFromHash())
+      if (sellerFromHash()) window.scrollTo({ top: 0, behavior: 'smooth' })
+    }
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
@@ -79,7 +91,22 @@ export default function Dashboard() {
     () => (category === 'All' ? productMatches : productMatches.filter((p) => p.category === category)),
     [category, productMatches],
   )
-  const savedProducts = useMemo(() => saved.map((k) => products.find((p) => productKey(p.id) === k)).filter(Boolean), [saved, products])
+  // Saved items in saved order. A live listing that no longer exists (deleted / sold out) becomes a
+  // "no longer available" placeholder - but only once the live listings really loaded (not when offline).
+  const savedItems = useMemo(
+    () =>
+      saved
+        .map((k) => {
+          const p = products.find((x) => productKey(x.id) === k)
+          if (p) return { key: k, p }
+          if (loaded && k.startsWith('id:db-')) return { key: k, gone: true }
+          return null
+        })
+        .filter(Boolean),
+    [saved, products, loaded],
+  )
+  const goneCount = savedItems.filter((i) => i.gone).length
+  const availableCount = savedItems.length - goneCount
   const animals = useMemo(() => (species === 'All' ? animalMatches : animalMatches.filter((a) => a.species === species)), [species, animalMatches])
 
   const countFor = (cat) => (cat === 'Livestock' ? livestock.length : products.filter((p) => p.category === cat).length)
@@ -188,10 +215,19 @@ export default function Dashboard() {
           <Container className="py-4">
             <div className="d-flex align-items-baseline gap-3 mb-4">
               <h2 className="h4 mb-0">❤️ Saved Products</h2>
-              <span className="text-muted">{savedProducts.length ? `${savedProducts.length} saved` : ''}</span>
+              <span className="text-muted">{availableCount ? `${availableCount} saved` : ''}</span>
             </div>
-            {savedProducts.length ? (
-              <Grid>{savedProducts.map((p) => <ProductCard key={p.id} p={p} />)}</Grid>
+            {goneCount > 0 && (
+              <Alert variant="warning">
+                {goneCount === 1 ? '1 saved item is' : `${goneCount} saved items are`} no longer available — sold out or removed by the seller.
+              </Alert>
+            )}
+            {savedItems.length ? (
+              <Grid>
+                {savedItems.map((i) =>
+                  i.gone ? <UnavailableCard key={i.key} onRemove={() => toggle(i.key.slice(3))} /> : <ProductCard key={i.key} p={i.p} />,
+                )}
+              </Grid>
             ) : (
               <div className="text-center py-5">
                 <div className="display-4">🤍</div>
@@ -222,6 +258,18 @@ export default function Dashboard() {
               <p className="text-center text-muted py-5">No livestock listings available.</p>
             )}
           </Container>
+        )}
+
+        {page === 'seller' && sellerId && (
+          <SellerProfile
+            sellerId={sellerId}
+            info={sellers[sellerId]}
+            products={products}
+            livestock={livestock}
+            loaded={loaded}
+            onBack={() => go('browse')}
+            onEnquire={enquire}
+          />
         )}
 
         {page === 'farmers' && <ForFarmers icons />}

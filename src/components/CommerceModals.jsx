@@ -174,7 +174,7 @@ export function TrackerModal() {
     const map = L.map(mapEl.current).setView(ROUTE[0], 12)
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap contributors' }).addTo(map)
     L.polyline(ROUTE, { weight: 5 }).addTo(map)
-    const marker = L.marker(ROUTE[0]).addTo(map).bindPopup('🚚 FarmLink driver').openPopup()
+    const marker = L.marker(ROUTE[0]).addTo(map).bindPopup('🚚 AgriBay driver').openPopup()
     let step = 0
     const timer = setInterval(() => {
       step++

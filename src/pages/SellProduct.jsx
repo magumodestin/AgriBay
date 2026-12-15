@@ -31,6 +31,12 @@ function normaliseStatus(user) {
   return 'pending'
 }
 
+// Best effort: also remove the photo file from Storage when its listing is deleted.
+function removeStoredImage(url) {
+  const m = /\/listing-images\/([^?]+)/.exec(url || '')
+  if (m) supabase.storage.from('listing-images').remove([decodeURIComponent(m[1])]).then(() => {}, () => {})
+}
+
 async function resolveImage(value, userId) {
   if (!value) return null
   if (!value.startsWith('data:')) return value
@@ -212,7 +218,11 @@ function LivestockForm({ user, disabled, disabledLabel, onDone }) {
 }
 
 function MyListings({ user, reloadKey }) {
+  const showToast = useToast()
   const [state, setState] = useState({ loading: true, products: [], livestock: [], error: '' })
+  const [confirming, setConfirming] = useState(null)
+  const [deleting, setDeleting] = useState(null)
+  const [delError, setDelError] = useState('')
 
   const load = useCallback(async () => {
     setState((s) => ({ ...s, loading: true, error: '' }))
@@ -232,9 +242,30 @@ function MyListings({ user, reloadKey }) {
 
   useEffect(() => { load() }, [load, reloadKey])
 
+  // Deleting removes the listing for everyone: it disappears from buyers' dashboards, and anyone who
+  // saved it sees "no longer available" on their Saved page.
+  async function remove(c) {
+    setDeleting(c.key)
+    setDelError('')
+    try {
+      const { data, error } = await supabase.from(c.table).delete().eq('id', c.id).eq('seller_id', user.id).select('id')
+      if (error) throw error
+      if (!data || !data.length) throw new Error('Nothing was deleted. Run seller_marketplace_update.sql in the Supabase SQL Editor first.')
+      removeStoredImage(c.img)
+      setState((st) => ({ ...st, [c.table]: st[c.table].filter((r) => r.id !== c.id) }))
+      showToast('Listing deleted')
+    } catch (err) {
+      console.error('Delete listing failed:', err)
+      setDelError(err.message || 'Could not delete this listing.')
+    } finally {
+      setDeleting(null)
+      setConfirming(null)
+    }
+  }
+
   const cards = [
-    ...state.products.map((p) => ({ key: 'p' + p.id, kind: p.is_service ? 'Service' : 'Product', img: p.image_url, title: p.name, price: `${money(p.price)} / ${p.unit}`, meta: [`📍 ${p.location || '-'}`, `${p.category} · ${p.stock} in stock`, `Status: ${p.status || 'live'}`] })),
-    ...state.livestock.map((l) => ({ key: 'l' + l.id, kind: 'Livestock', img: l.image_url, title: l.listing_title, price: `${money(l.price)} (${String(l.price_type || '').replace('_', ' ')})`, meta: [`📍 ${l.location}`, `${l.species} · qty ${l.quantity}`, `Status: ${l.status || 'live'}`] })),
+    ...state.products.map((p) => ({ key: 'p' + p.id, table: 'products', id: p.id, kind: p.is_service ? 'Service' : 'Product', img: p.image_url, title: p.name, price: `${money(p.price)} / ${p.unit}`, meta: [`📍 ${p.location || '-'}`, `${p.category} · ${p.stock} in stock`, `Status: ${p.status || 'live'}`] })),
+    ...state.livestock.map((l) => ({ key: 'l' + l.id, table: 'livestock', id: l.id, kind: 'Livestock', img: l.image_url, title: l.listing_title, price: `${money(l.price)} (${String(l.price_type || '').replace('_', ' ')})`, meta: [`📍 ${l.location}`, `${l.species} · qty ${l.quantity}`, `Status: ${l.status || 'live'}`] })),
   ]
 
   return (
@@ -243,6 +274,7 @@ function MyListings({ user, reloadKey }) {
         <h2 className="h5 mb-0">My listings</h2>
         <Button variant="outline-secondary" size="sm" onClick={load}>↻ Refresh</Button>
       </div>
+      {delError && <Alert variant="danger" dismissible onClose={() => setDelError('')}>{delError}</Alert>}
       {state.loading ? (
         <Row xs={1} sm={2} lg={3} xl={4} className="g-3">
           {[0, 1, 2, 3].map((i) => (
@@ -267,6 +299,17 @@ function MyListings({ user, reloadKey }) {
                   <div className="fw-bold text-success mb-1">{c.price}</div>
                   <div className="small text-muted">{c.meta.map((m) => <div key={m}>{m}</div>)}</div>
                 </Card.Body>
+                <Card.Footer className="bg-transparent border-0 pt-0">
+                  {confirming === c.key ? (
+                    <div className="d-flex gap-2 align-items-center flex-wrap">
+                      <small className="text-danger">Delete for everyone?</small>
+                      <Button size="sm" variant="danger" disabled={deleting === c.key} onClick={() => remove(c)}>{deleting === c.key ? 'Deleting…' : 'Yes, delete'}</Button>
+                      <Button size="sm" variant="outline-secondary" disabled={deleting === c.key} onClick={() => setConfirming(null)}>Cancel</Button>
+                    </div>
+                  ) : (
+                    <Button size="sm" variant="outline-danger" onClick={() => setConfirming(c.key)}>🗑 Delete</Button>
+                  )}
+                </Card.Footer>
               </Card>
             </Col>
           ))}
@@ -307,28 +350,28 @@ export default function SellProduct() {
       />
       <Container className="py-4 flex-grow-1" style={{ maxWidth: 1000 }}>
         <div className="mb-4">
-          <h1 className="h2">Sell on FarmLink</h1>
+          <h1 className="h2">Sell on AgriBay</h1>
           <p className="text-muted">List physical produce, farm goods and services, or live animals for sale. Buyers see everything you list once it's approved.</p>
         </div>
 
         {!isSeller ? (
           <Card className="text-center shadow-sm"><Card.Body className="py-5">
             <div className="display-4">🌾</div>
-            <h2 className="h4">Only seller accounts can list on FarmLink</h2>
+            <h2 className="h4">Only seller accounts can list on AgriBay</h2>
             <p className="text-muted">You're signed in as a {user.role}. Register a seller account to start listing products or livestock.</p>
             <a href="/login_register.html">Create a seller account →</a>
           </Card.Body></Card>
         ) : (
           <>
             {status === 'approved' && <Alert variant="success"><strong>✅ You're a verified seller</strong> — your listings go live immediately once submitted.</Alert>}
-            {status === 'rejected' && <Alert variant="danger"><strong>⚠️ Seller verification was rejected</strong> — contact FarmLink support to resolve this before listing.</Alert>}
+            {status === 'rejected' && <Alert variant="danger"><strong>⚠️ Seller verification was rejected</strong> — contact AgriBay support to resolve this before listing.</Alert>}
             {status === 'pending' && <Alert variant="warning"><strong>⏳ Seller verification pending</strong> — you can prepare your listings below, but submitting is disabled until an admin approves your account.</Alert>}
 
             <Nav variant="pills" className="mb-4 gap-2 align-items-center flex-wrap">
               <Nav.Item><Nav.Link active={tab === 'product'} onClick={() => setTab('product')}>🌾 Sell a Product</Nav.Link></Nav.Item>
               <Nav.Item><Nav.Link active={tab === 'livestock'} onClick={() => setTab('livestock')}>🐄 List Livestock</Nav.Link></Nav.Item>
               <Nav.Item><Nav.Link active={tab === 'mine'} onClick={() => setTab('mine')}>📋 My Listings</Nav.Link></Nav.Item>
-              <Button variant="success" className="ms-auto rounded-circle" title="Message on WhatsApp" aria-label="Message on WhatsApp" onClick={() => openWhatsApp('Hi FarmLink, I have a question about my listings.')}>💬</Button>
+              <Button variant="success" className="ms-auto rounded-circle" title="Message on WhatsApp" aria-label="Message on WhatsApp" onClick={() => openWhatsApp('Hi AgriBay, I have a question about my listings.')}>💬</Button>
             </Nav>
 
             {tab === 'product' && <ProductForm user={user} disabled={!canSubmit} disabledLabel={disabledLabel} onDone={() => setReloadKey((k) => k + 1)} />}

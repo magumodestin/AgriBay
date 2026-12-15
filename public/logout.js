@@ -77,7 +77,7 @@
     wrap.innerHTML = `
       <div class="modal">
         <button class="modal-close" type="button" data-acct-close aria-label="Close">×</button>
-        <h2 style="margin-bottom:16px">👤 My FarmLink Account</h2>
+        <h2 style="margin-bottom:16px">👤 My AgriBay Account</h2>
         <div id="acctBody"><div class="acct-loading">Loading your account…</div></div>
       </div>`;
     document.body.appendChild(wrap);
@@ -154,7 +154,7 @@
       return {
         label: "⚠️ Rejected",
         cls: "rejected-badge",
-        note: "Contact FarmLink support to resolve this.",
+        note: "Contact AgriBay support to resolve this.",
       };
     }
     return {
@@ -180,7 +180,7 @@
       body.innerHTML = `<p class="muted" style="text-align:center">You're browsing as a guest.</p><div class="acct-actions"><a class="btn-primary" href="login_register.html">Create account</a></div>`;
       return;
     }
-    const name = user.full_name || user.name || user.email || "FarmLink user";
+    const name = user.full_name || user.name || user.email || "AgriBay user";
     const status = statusMeta(user);
     const memberSince = formatDate(user.created_at);
     const isDark = document.body.classList.contains("dark");

@@ -1,0 +1,18 @@
+/* "Near me" bar - used by the guest browse page and the React dashboard. */
+.nm-bar { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 14px; padding: 12px 14px; margin: 0 0 18px; display: flex; flex-direction: column; gap: 10px; color: #14532d; }
+.nm-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.nm-status { font-size: 14px; line-height: 1.4; }
+.nm-note { font-size: 13px; color: #92400e; }
+.nm-btn { background: #16a34a; color: #fff; border: 0; border-radius: 999px; padding: 8px 16px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.nm-btn:hover:not(:disabled) { background: #128a3e; }
+.nm-btn:disabled { opacity: .6; cursor: wait; }
+.nm-select { border: 1px solid #86efac; border-radius: 999px; padding: 7px 12px; font: inherit; font-size: 14px; background: #fff; color: #14532d; max-width: 100%; }
+.nm-chip { border: 1.5px solid #16a34a; background: #fff; color: #16a34a; border-radius: 999px; padding: 5px 14px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.nm-chip.active { background: #16a34a; color: #fff; }
+@media (prefers-color-scheme: dark) {
+  html[data-theme="dark"] .nm-bar { background: #052e16; border-color: #166534; color: #dcfce7; }
+  html[data-theme="dark"] .nm-select, html[data-theme="dark"] .nm-chip:not(.active) { background: #0f172a; color: #dcfce7; }
+}
+html[data-theme="dark"] .nm-bar { background: #052e16; border-color: #166534; color: #dcfce7; }
+html[data-theme="dark"] .nm-select, html[data-theme="dark"] .nm-chip:not(.active) { background: #0f172a; color: #dcfce7; }
+html[data-theme="dark"] .nm-note { color: #fcd34d; }

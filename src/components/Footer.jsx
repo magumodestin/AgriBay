@@ -5,7 +5,7 @@ export default function Footer({ onPolicy }) {
   return (
     <footer className="bg-dark text-light py-4 mt-5">
       <Container className="text-center small">
-        © {new Date().getFullYear()} FarmLink. Farmers. Buyers. Connected. ·{' '}
+        © {new Date().getFullYear()} AgriBay. Farmers. Buyers. Connected. ·{' '}
         <a className="link-light" href={`mailto:${FARMLINK_CONTACT.email}`}>{FARMLINK_CONTACT.email}</a>
         {onPolicy && (
           <>

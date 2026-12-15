@@ -1,4 +1,4 @@
-/* FarmLink PWA helper - loaded on every page.
+/* AgriBay PWA helper - loaded on every page.
    1. registers the service worker (offline + installable)
    2. shows an "install app" button (Android Chrome / Windows) when the browser allows it
    3. shows a "you're offline" warning bar and swaps broken photos for a placeholder when there is no internet */
@@ -8,7 +8,7 @@
   // ---- 1. service worker (skip the Vite dev server so it does not cache your edits) ----
   if ('serviceWorker' in navigator && location.port !== '5173') {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('/sw.js').catch(function (e) { console.warn('[FarmLink] service worker failed:', e); });
+      navigator.serviceWorker.register('/sw.js').catch(function (e) { console.warn('[AgriBay] service worker failed:', e); });
     });
   }
 
@@ -34,7 +34,7 @@
     var b = document.createElement('button');
     b.id = 'flInstallBtn';
     b.type = 'button';
-    b.textContent = '📲 Install FarmLink app';
+    b.textContent = '📲 Install AgriBay app';
     b.style.cssText = 'position:fixed;right:14px;bottom:14px;z-index:99998;background:#2e7d32;color:#fff;border:0;border-radius:999px;padding:11px 18px;font:600 14px system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer';
     b.onclick = function () {
       if (!deferredPrompt) return;

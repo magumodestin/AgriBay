@@ -27,7 +27,7 @@ export default function AuthLoading({ offline, onRetry }) {
           <line x1="12" y1="20" x2="12.01" y2="20" />
         </svg>
         <h2 className="h4 mt-3">You're offline</h2>
-        <p className="text-muted mb-4">We couldn't reach FarmLink. Please check your internet connection.</p>
+        <p className="text-muted mb-4">We couldn't reach AgriBay. Please check your internet connection.</p>
         <Button className="btn-fl" disabled={busy} onClick={() => { setBusy(true); onRetry(); setTimeout(() => setBusy(false), 4000) }}>{busy ? 'Trying…' : 'Try again'}</Button>
       </div>
     )

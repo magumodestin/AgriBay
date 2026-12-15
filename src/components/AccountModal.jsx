@@ -15,7 +15,7 @@ function statusMeta(user) {
       bg: 'success',
       note: user.role === 'seller' ? 'You can list products and livestock.' : 'You can accept delivery jobs.',
     }
-  if (s === 'rejected') return { label: '⚠️ Rejected', bg: 'danger', note: 'Contact FarmLink support to resolve this.' }
+  if (s === 'rejected') return { label: '⚠️ Rejected', bg: 'danger', note: 'Contact AgriBay support to resolve this.' }
   return {
     label: '⏳ Pending review',
     bg: 'warning',
@@ -59,7 +59,7 @@ export default function AccountModal({ show, onHide }) {
     )
   }
 
-  const displayName = user.full_name || user.name || user.email || 'FarmLink user'
+  const displayName = user.full_name || user.name || user.email || 'AgriBay user'
   const status = statusMeta(user)
   const since = user.created_at && !isNaN(new Date(user.created_at)) ? new Date(user.created_at).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }) : null
 

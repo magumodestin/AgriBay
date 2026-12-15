@@ -8,8 +8,8 @@ import AccountModal from './AccountModal.jsx'
 export function Brand({ href = '/home.html' }) {
   return (
     <Navbar.Brand href={href} className="d-flex align-items-center gap-2 fl-brand">
-      <img src="/imgs/logo.png" alt="FarmLink logo" className="fl-logo" />
-      FarmLink
+      <img src="/imgs/logo.png" alt="AgriBay logo" className="fl-logo" />
+      AgriBay
     </Navbar.Brand>
   )
 }
@@ -70,7 +70,7 @@ export function GuestNavbar({ onMenuAnchor }) {
 }
 
 /**
- * Signed-in navbar (dashboard + seller page) in the ORIGINAL FarmLink style:
+ * Signed-in navbar (dashboard + seller page) in the ORIGINAL AgriBay style:
  * logo, text links with a green underline, search icon, profile chip.
  * The "Menu" button only shows on small screens (or on pages without in-page links).
  * pages: [{key,label,badge}] in-page navigation (dashboard). menuLinks: extra links for the menu.
@@ -106,8 +106,8 @@ export default function SiteNavbar({ brandHref = '/dashboard.html', pages, activ
     <>
       <header className="ol-nav">
         <a className="ol-logo" href={brandHref}>
-          <img src="/imgs/logo.png" alt="FarmLink logo" />
-          <span className="ol-brand">FarmLink</span>
+          <img src="/imgs/logo.png" alt="AgriBay logo" />
+          <span className="ol-brand">AgriBay</span>
         </a>
 
         <div className="ol-right">

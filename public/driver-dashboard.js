@@ -143,7 +143,7 @@ function renderStatusCard(){
     badge.textContent = 'Rejected'; badge.className = 'doc-status missing';
   } else {
     title.textContent = 'Verification pending';
-    text.textContent = 'Your documents are being reviewed by the FarmLink team. This usually takes 1-2 business days.';
+    text.textContent = 'Your documents are being reviewed by the AgriBay team. This usually takes 1-2 business days.';
     badge.textContent = 'Pending'; badge.className = 'doc-status optional';
   }
 }
@@ -186,7 +186,7 @@ function renderJobs(){
   const list = document.getElementById('jobsList');
   const empty = document.getElementById('jobsEmpty');
   const hint = document.getElementById('jobsHint');
-  if (CURRENT_USER.verification_status !== 'approved') hint.textContent = 'Your account must be verified by FarmLink before you can accept delivery jobs. Check your status on the Overview tab.';
+  if (CURRENT_USER.verification_status !== 'approved') hint.textContent = 'Your account must be verified by AgriBay before you can accept delivery jobs. Check your status on the Overview tab.';
   else if (!OPS.online) hint.textContent = 'You are offline — go online (top right) to accept delivery jobs.';
   else if (OPS.activeJob) hint.textContent = 'Finish your active delivery before accepting a new job.';
   else hint.textContent = `Showing jobs near ${CURRENT_USER.driver?.driver_area || 'your area'}.`;
@@ -313,7 +313,7 @@ function renderProfileTab(){
   document.getElementById('profileStars').textContent = n ? '★★★★★'.slice(0, Math.round(value)) + '☆☆☆☆☆'.slice(0, 5-Math.round(value)) : '☆☆☆☆☆';
   document.getElementById('profileRatingText').textContent = n ? `${value} / 5 — ${text}` : text;
   const memberSince = CURRENT_USER.id ? new Date(CURRENT_USER.id).toLocaleDateString() : '';
-  document.getElementById('profileMemberSince').textContent = memberSince ? `FarmLink driver since ${memberSince}` : '';
+  document.getElementById('profileMemberSince').textContent = memberSince ? `AgriBay driver since ${memberSince}` : '';
 
   const d = CURRENT_USER.driver || {};
   document.getElementById('pfVehicleMake').value = d.vehicle_make_model || '';

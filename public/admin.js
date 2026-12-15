@@ -1,4 +1,4 @@
-/* FarmLink admin dashboard.
+/* AgriBay admin dashboard.
    Requires the existing Supabase client in supabaseClient.js.
    The client must be available as `supabase` or `window.supabaseClient`.
    The database must have the admin-only SELECT policy and the
@@ -38,7 +38,7 @@
     }
     const role = session.user?.app_metadata?.role;
     if (role !== 'admin') {
-      document.body.innerHTML = '<main style="font-family:Arial;padding:40px"><h1>Access denied</h1><p>This account is not authorised to use the FarmLink admin dashboard.</p><a href="login_register.html">Return to login</a></main>';
+      document.body.innerHTML = '<main style="font-family:Arial;padding:40px"><h1>Access denied</h1><p>This account is not authorised to use the AgriBay admin dashboard.</p><a href="login_register.html">Return to login</a></main>';
       return false;
     }
     $('adminEmail').textContent = session.user.email || 'Admin account';
