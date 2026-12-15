@@ -2,7 +2,7 @@
       "relation": ["delegate_permission/common.handle_all_urls"],
       "target": {
         "namespace": "android_app",
-        "package_name": "com.farmlink.app",
-        "sha256_cert_fingerprints": ["2A:AB:CD:F4:25:5B:7F:48:34:3E:99:0E:32:34:F5:F4:05:D2:3F:B7:30:D6:50:1D:AE:0D:BD:7E:D1:92:DB:16"]
+        "package_name": "app.vercel.agribay.twa",
+        "sha256_cert_fingerprints": ["2A:55:CD:4F:12:9D:BA:B6:89:85:4E:67:D6:84:B5:D1:20:74:00:B6:93:68:F0:C3:62:2E:E9:48:61:30:E3:31"]
       }
     }]
